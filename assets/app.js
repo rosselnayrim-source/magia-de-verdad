@@ -69,14 +69,16 @@
   // ---------------- Portada: slider ----------------
   if (document.body.classList.contains('home')) {
     const explorer = $('#explorer');
-    const slides = $$('.slide'), dots = $$('.dots button'), label = $('#slide-label');
+    const slides = $$('.hc-slide'), dots = $$('.hc-dot'), label = $('#hc-label');
     let i = 0, timer;
     const show = n => {
-      slides[i].classList.remove('is-on'); dots[i].classList.remove('on');
+      slides[i].classList.remove('is-active'); dots[i].classList.remove('is-active');
       i = (n + slides.length) % slides.length;
-      slides[i].classList.add('is-on'); dots[i].classList.add('on');
-      label.style.opacity = 0;
-      setTimeout(() => { label.textContent = D.slides[i].label; label.style.opacity = 1; }, 250);
+      slides[i].classList.add('is-active'); dots[i].classList.add('is-active');
+      if (label) {
+        label.style.opacity = 0;
+        setTimeout(() => { label.textContent = D.slides[i].label; label.style.opacity = 1; }, 250);
+      }
     };
     const play = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !explorer.classList.contains('is-open')) show(i + 1); }, 6000); };
     dots.forEach((d, n) => d.addEventListener('click', () => { show(n); play(); }));
