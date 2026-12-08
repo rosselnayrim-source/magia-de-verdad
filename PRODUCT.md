@@ -12,7 +12,7 @@ static HTML/CSS/JS (vanilla, no framework)
 
 ## Users
 
-Padres y familias en República Dominicana organizando cumpleaños infantiles, fiestas familiares y quinceañeros. Secundariamente: empresas planificando eventos corporativos y Family Day, y colegios organizando actividades escolares.
+Familias de alto poder adquisitivo y empresarios en República Dominicana organizando cumpleaños infantiles, fiestas familiares y quinceañeros. Secundariamente: empresas y marcas reconocidas planificando eventos corporativos y Family Day, y colegios organizando actividades escolares. Los clientes son de nivel premium — el sitio debe reflejar ese posicionamiento.
 
 ## Product Purpose
 
