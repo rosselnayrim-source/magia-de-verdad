@@ -25,7 +25,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font-family: var(--font); color: var(--text); background: var(--bg); line-height: 1.6; overflow-x: hidden; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--purple); text-decoration: none; }
-em, .serif { font-family: var(--serif); font-style: italic; color: var(--purple); }
+em, .serif { font-family: inherit; font-style: normal; color: inherit; }
 button { font: inherit; cursor: pointer; border: none; background: none; }
 
 .container { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gap); }
@@ -69,8 +69,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,32,.3) 0%, rgba(10,9,32,.45) 40%, rgba(10,9,32,.82) 100%); z-index: 1; }
 .hero-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; height: 100%; padding: 2rem var(--gap); color: #fff; }
 .hero-logo { width: clamp(80px, 15vw, 140px); margin-bottom: 1.5rem; filter: drop-shadow(0 2px 12px rgba(0,0,0,.4)); }
-.hero-center h1 { font-family: 'Montserrat', var(--font); font-size: clamp(1.5rem, 3.2vw, 2.6rem); font-weight: 700; line-height: 1.2; margin-bottom: 1rem; max-width: 640px; color: #fff; }
-.hero-center h1 em { font-family: 'Playfair Display', var(--serif); font-style: italic; color: #F4DFA8; }
+.hero-center h1 { font-family: 'Montserrat', var(--font); font-size: clamp(1.5rem, 3.2vw, 2.6rem); font-weight: 600; line-height: 1.2; margin-bottom: 1rem; color: #fff; }
 .hero-sub { font-size: clamp(.9rem, 1.1vw, 1.05rem); color: rgba(255,255,255,.75); line-height: 1.6; margin-bottom: 2rem; max-width: 520px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
 .hero-actions .btn-primary { background: #E8C26A; color: #0A0920; font-family: 'Montserrat', var(--font); font-weight: 700; }
@@ -133,7 +132,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 /* Final CTA */
 .cta-final { background: var(--purple-deep); color: #fff; text-align: center; }
 .cta-box h2 { font-size: clamp(1.5rem, 3.5vw, 2.5rem); margin-bottom: .75rem; }
-.cta-box h2 em { color: var(--purple-light); }
+.cta-box h2 em { color: inherit; }
 .cta-box p { color: rgba(255,255,255,.7); font-size: 1.05rem; margin-bottom: 2rem; }
 .cta-box .hero-actions { justify-content: center; }
 
