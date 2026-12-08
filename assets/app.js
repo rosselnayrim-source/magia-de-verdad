@@ -353,48 +353,89 @@
     function magicBurst(btn, cb) {
       const r = btn.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const W = innerWidth, H = innerHeight;
+      const diag = Math.sqrt(W * W + H * H);
       const c = document.createElement('canvas');
       c.style.cssText = 'position:fixed;inset:0;z-index:199;pointer-events:none;';
-      c.width = innerWidth; c.height = innerHeight;
+      c.width = W; c.height = H;
       document.body.appendChild(c);
       const g = c.getContext('2d');
-      const N = 80, ps = [];
-      for (let i = 0; i < N; i++) {
-        const a = (Math.PI * 2 * i) / N + (Math.random() - 0.5) * 0.4;
-        const sp = 3 + Math.random() * 8;
-        ps.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: Math.random() * 3 + 1.5, life: 1, decay: 0.012 + Math.random() * 0.012, gold: Math.random() > 0.3 });
+      const ps = [];
+      // Wave 1: fast explosion reaching screen edges
+      for (let i = 0; i < 150; i++) {
+        const a = (Math.PI * 2 * i) / 150 + (Math.random() - 0.5) * 0.5;
+        const sp = 8 + Math.random() * 18;
+        ps.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: Math.random() * 4 + 2, life: 1, decay: 0.008 + Math.random() * 0.008, gold: Math.random() > 0.2, trail: [] });
       }
-      for (let i = 0; i < 30; i++) {
+      // Wave 2: slower glowing orbs with trails
+      for (let i = 0; i < 60; i++) {
         const a = Math.random() * Math.PI * 2;
-        const sp = 1 + Math.random() * 3;
-        ps.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, s: Math.random() * 1.5 + 0.5, life: 1, decay: 0.008 + Math.random() * 0.008, gold: true, glow: true });
+        const sp = 3 + Math.random() * 8;
+        ps.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, s: Math.random() * 3 + 2, life: 1, decay: 0.005 + Math.random() * 0.005, gold: true, glow: true, trail: [] });
       }
-      let frame = 0;
-      const ring = { r: 0, a: 1 };
+      // Wave 3: sparkle dust — tiny and slow
+      for (let i = 0; i < 80; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1 + Math.random() * 5;
+        ps.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.5, s: Math.random() * 1.5 + 0.5, life: 1, decay: 0.004 + Math.random() * 0.006, gold: true, sparkle: true, phase: Math.random() * Math.PI * 2, trail: [] });
+      }
+      let frame = 0, flash = 1;
+      const rings = [{ r: 0, a: 1, speed: 20, w: 4 }, { r: 0, a: 0.7, speed: 14, w: 2 }, { r: 0, a: 0.5, speed: 8, w: 1.5 }];
       function tick() {
-        g.clearRect(0, 0, c.width, c.height);
-        ring.r += 12; ring.a *= 0.95;
-        if (ring.a > 0.02) {
-          g.beginPath(); g.arc(cx, cy, ring.r, 0, Math.PI * 2);
-          g.strokeStyle = `rgba(232,194,106,${ring.a * 0.4})`; g.lineWidth = 2; g.stroke();
+        g.clearRect(0, 0, W, H);
+        // Golden flash covering screen
+        if (flash > 0.01) {
+          g.fillStyle = `rgba(232,194,106,${flash * 0.25})`;
+          g.fillRect(0, 0, W, H);
+          flash *= 0.88;
+        }
+        // Expanding rings
+        for (const rn of rings) {
+          rn.r += rn.speed; rn.a *= 0.96;
+          if (rn.a > 0.01 && rn.r < diag) {
+            g.beginPath(); g.arc(cx, cy, rn.r, 0, Math.PI * 2);
+            g.strokeStyle = `rgba(232,194,106,${rn.a * 0.5})`;
+            g.lineWidth = rn.w; g.stroke();
+          }
         }
         let alive = false;
         for (const p of ps) {
           if (p.life <= 0) continue;
           alive = true;
-          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= p.decay;
-          if (p.glow) {
-            g.beginPath(); g.arc(p.x, p.y, p.s * 3, 0, Math.PI * 2);
-            g.fillStyle = `rgba(232,194,106,${p.life * 0.15})`; g.fill();
+          // Store trail position
+          if (p.trail.length < 6) p.trail.push({ x: p.x, y: p.y, a: p.life });
+          else { p.trail.shift(); p.trail.push({ x: p.x, y: p.y, a: p.life }); }
+          p.x += p.vx; p.y += p.vy;
+          p.vy += 0.06;
+          p.vx *= 0.995; p.vy *= 0.995;
+          p.life -= p.decay;
+          // Draw trail
+          if (p.trail.length > 1) {
+            for (let t = 0; t < p.trail.length - 1; t++) {
+              const ta = (t / p.trail.length) * p.life * 0.3;
+              g.beginPath(); g.arc(p.trail[t].x, p.trail[t].y, Math.max(0, p.s * 0.4 * ta), 0, Math.PI * 2);
+              g.fillStyle = `rgba(232,194,106,${ta})`; g.fill();
+            }
           }
-          const pr = Math.max(0, p.s * p.life);
+          // Glow halo
+          if (p.glow) {
+            const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 6);
+            gr.addColorStop(0, `rgba(232,194,106,${p.life * 0.3})`);
+            gr.addColorStop(1, 'rgba(232,194,106,0)');
+            g.beginPath(); g.arc(p.x, p.y, p.s * 6, 0, Math.PI * 2);
+            g.fillStyle = gr; g.fill();
+          }
+          // Sparkle twinkle
+          let sz = p.s;
+          if (p.sparkle) sz *= 0.5 + 0.5 * Math.sin(frame * 0.3 + p.phase);
+          const pr = Math.max(0, sz * p.life);
           g.beginPath(); g.arc(p.x, p.y, pr, 0, Math.PI * 2);
-          g.fillStyle = p.gold ? `rgba(232,194,106,${p.life})` : `rgba(255,255,255,${p.life * 0.8})`;
+          g.fillStyle = p.gold ? `rgba(232,194,106,${p.life})` : `rgba(255,255,255,${p.life * 0.9})`;
           g.fill();
         }
         frame++;
-        if (frame === 8) cb();
-        if (alive && frame < 120) requestAnimationFrame(tick);
+        if (frame === 12) cb();
+        if (alive && frame < 180) requestAnimationFrame(tick);
         else c.remove();
       }
       tick();
