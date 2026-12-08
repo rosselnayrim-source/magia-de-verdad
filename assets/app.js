@@ -602,3 +602,88 @@
     else if (clModal && clModal.classList.contains('open')) closeCl();
   });
 })();
+
+// Hero 3D parallax + golden particles
+(() => {
+  if (!document.body.classList.contains('home')) return;
+  const hero = document.querySelector('.hero--full');
+  if (!hero) return;
+  const carousel = hero.querySelector('.hero-carousel');
+  const content = hero.querySelector('.hero-center');
+  const canvas = document.getElementById('hero-particles');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, mx = 0.5, my = 0.5, raf;
+  const isMobile = matchMedia('(pointer: coarse)').matches;
+
+  function resize() {
+    w = canvas.width = hero.offsetWidth;
+    h = canvas.height = hero.offsetHeight;
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  // Parallax on mouse move (desktop only)
+  if (!isMobile) {
+    hero.addEventListener('mousemove', e => {
+      const r = hero.getBoundingClientRect();
+      mx = (e.clientX - r.left) / r.width;
+      my = (e.clientY - r.top) / r.height;
+    });
+    hero.addEventListener('mouseleave', () => { mx = 0.5; my = 0.5; });
+  }
+
+  let cx = 0.5, cy = 0.5;
+  function applyParallax() {
+    cx += (mx - cx) * 0.06;
+    cy += (my - cy) * 0.06;
+    const dx = (cx - 0.5) * 2;
+    const dy = (cy - 0.5) * 2;
+    if (carousel) carousel.style.transform = `scale(1.05) translate(${dx * -15}px, ${dy * -10}px)`;
+    if (content) content.style.transform = `translate3d(${dx * 8}px, ${dy * 5}px, 0)`;
+  }
+
+  // Golden particles
+  const particles = [];
+  const COUNT = isMobile ? 25 : 50;
+  for (let i = 0; i < COUNT; i++) {
+    particles.push({
+      x: Math.random(), y: Math.random(),
+      s: Math.random() * 2.5 + 0.8,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: -(Math.random() * 0.3 + 0.1),
+      a: Math.random() * 0.5 + 0.15,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    t += 0.008;
+    for (const p of particles) {
+      p.x += p.vx / w;
+      p.y += p.vy / h;
+      if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+      if (p.x < -0.02 || p.x > 1.02) p.x = Math.random();
+      const flicker = 0.5 + 0.5 * Math.sin(t * 3 + p.phase);
+      const alpha = p.a * flicker;
+      ctx.beginPath();
+      ctx.arc(p.x * w, p.y * h, p.s, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232, 194, 106, ${alpha})`;
+      ctx.fill();
+    }
+    applyParallax();
+    raf = requestAnimationFrame(draw);
+  }
+
+  const obs = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { if (!raf) draw(); }
+    else { cancelAnimationFrame(raf); raf = 0; }
+  }, { threshold: 0.1 });
+  obs.observe(hero);
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cancelAnimationFrame(raf); raf = 0;
+  }
+})();

@@ -63,7 +63,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 
 /* Hero — fullscreen carousel */
 .hero--full { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #0A0920; }
-.hero-carousel { position: absolute; inset: 0; }
+.hero-carousel { position: absolute; inset: -3%; width: 106%; height: 106%; transform: scale(1.05); }
 .hc-slide { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; opacity: 0; transition: opacity 1.2s ease; }
 .hc-slide.is-active { opacity: 1; }
 .hero-overlay { position: absolute; inset: 0; background: linear-gradient(170deg, rgba(10,9,32,.12) 0%, rgba(10,9,32,.30) 35%, rgba(10,9,32,.62) 70%, rgba(10,9,32,.88) 100%); z-index: 1; }
@@ -81,6 +81,11 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .hc-dots { display: flex; gap: .4rem; }
 .hc-dot { width: 28px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); border: none; cursor: pointer; transition: background .3s, width .3s; }
 .hc-dot.is-active { background: #E8C26A; width: 40px; }
+
+.hero-particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hero--full { perspective: 1200px; }
+.hero-carousel { will-change: transform; transition: transform .15s ease-out; }
+.hero-center { will-change: transform; transition: transform .15s ease-out; }
 
 /* Sections */
 .section { padding: clamp(3rem, 8vw, 6rem) 0; }
