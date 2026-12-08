@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-08T23:15:06.793Z",
+        "reason": "user confirmed: Montserrat chosen to match magiadeverdad.com official site"
+      }
+    ]
+  }
+}
