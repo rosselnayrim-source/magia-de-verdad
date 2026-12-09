@@ -356,6 +356,9 @@
       const W = innerWidth, H = innerHeight;
       const diag = Math.sqrt(W * W + H * H);
       const heroEl = document.querySelector('.hero--full');
+      const heroVisible = heroEl && heroEl.getBoundingClientRect().bottom > 0;
+      const mobile = matchMedia('(pointer: coarse)').matches;
+      const scale = mobile ? 0.5 : 1;
       const c = document.createElement('canvas');
       c.style.cssText = 'position:fixed;inset:0;z-index:199;pointer-events:none;';
       c.width = W; c.height = H;
@@ -363,13 +366,13 @@
       const g = c.getContext('2d');
       const ps = [];
       // Wave 1: central explosion
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0, n = Math.floor(120 * scale); i < n; i++) {
         const a = (Math.PI * 2 * i) / 120 + (Math.random() - 0.5) * 0.5;
         const sp = 10 + Math.random() * 20;
         ps.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: Math.random() * 4 + 2, life: 1, decay: 0.007 + Math.random() * 0.007, gold: Math.random() > 0.2 });
       }
       // Wave 2: decomposition particles — spawn from ALL over the screen
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0, n = Math.floor(200 * scale); i < n; i++) {
         const sx = Math.random() * W, sy = Math.random() * H;
         const dist = Math.sqrt((sx - cx) ** 2 + (sy - cy) ** 2);
         const delay = dist / diag * 20;
@@ -378,7 +381,7 @@
         ps.push({ x: sx, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, s: Math.random() * 3 + 1, life: 1, decay: 0.006 + Math.random() * 0.006, gold: Math.random() > 0.4, decomp: true, delay: Math.floor(delay), glow: Math.random() > 0.6 });
       }
       // Wave 3: glowing orbs rising
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0, n = Math.floor(40 * scale); i < n; i++) {
         const sx = Math.random() * W, sy = Math.random() * H;
         ps.push({ x: sx, y: sy, vx: (Math.random() - 0.5) * 3, vy: -(2 + Math.random() * 4), s: Math.random() * 3 + 2, life: 1, decay: 0.004 + Math.random() * 0.004, gold: true, glow: true, delay: Math.floor(Math.random() * 15) });
       }
@@ -394,8 +397,8 @@
           g.fillRect(0, 0, W, H);
           flash *= 0.85;
         }
-        // Hero dissolves: scale up, blur, fade
-        if (!dissolved && heroEl && frame > 0) {
+        // Hero dissolves: scale up, blur, fade (only when hero is visible)
+        if (!dissolved && heroVisible && frame > 0) {
           const prog = Math.min(frame / 30, 1);
           heroEl.style.transform = `scale(${1 + prog * 0.08})`;
           heroEl.style.filter = `blur(${prog * 12}px)`;
@@ -454,8 +457,9 @@
       const go = e.target.closest('[data-go]');
       if (go) { unlock(); nav(go.dataset.go, go.dataset.go === 'explorar'); return; }
       const a = e.target.closest('.sc[data-evento]');
-      if (!a) return;
-      e.preventDefault(); unlock(); nav(`evento=${a.dataset.evento}`, true);
+      if (a) { e.preventDefault(); unlock(); magicBurst(a, () => nav(`evento=${a.dataset.evento}`, true)); return; }
+      const svc = e.target.closest('.sc[href^="/servicios/"]');
+      if (svc) { e.preventDefault(); magicBurst(svc, () => { location.href = svc.href; }); }
     });
     $('.ex-close', explorer).addEventListener('click', close);
     $('.ex-back', explorer).addEventListener('click', () => nav('explorar', false));
